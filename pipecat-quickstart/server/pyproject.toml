@@ -1,7 +1,7 @@
 [project]
-name = "pipecat-quickstart"
+name = "open-voice-agent"
 version = "0.1.0"
-description = "Voice AI bot built with Pipecat"
+description = "An extensible, policy-aware AI voice agent starter"
 # onnxruntime, a pipecat-ai dependency, has no Python 3.15 wheels yet.
 requires-python = ">=3.11,<3.15"
 dependencies = [

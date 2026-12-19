@@ -1,0 +1,1 @@
+"""Collections workflow example package."""

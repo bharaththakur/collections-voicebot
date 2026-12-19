@@ -1,6 +1,6 @@
-agent_name = "pipecat-quickstart"
-secret_set = "pipecat-quickstart-secrets"
+agent_name = "open-voice-agent"
+secret_set = "open-voice-agent-secrets"
 agent_profile = "agent-1x"
 
 [scaling]
-	min_agents = 1
+min_agents = 1
