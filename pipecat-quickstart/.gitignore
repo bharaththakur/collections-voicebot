@@ -229,3 +229,6 @@ client/.turbo/
 client/.vercel
 client/.env*.local
 client/*.tsbuildinfo
+
+# Local event-store data
+events.jsonl

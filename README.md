@@ -1,140 +1,159 @@
-# Collections Voicebot
+# Open Voice Agent
 
-A browser-based AI voicebot prototype for an outbound credit-card collections use case. Built as a Senior Product Manager take-home assignment for GreyLabs.ai.
+An extensible, policy-aware AI voice agent starter built with [Pipecat](https://github.com/pipecat-ai/pipecat).
 
-The prototype demonstrates how a voice assistant can hold a short, policy-led conversation with a customer who is 1–30 days overdue, identify the customer's intent, and capture a relevant next step.
+Open Voice Agent provides a foundation for building conversational voice applications with configurable workflows, explicit policy controls, structured outcomes, integrations, and evaluation.
 
-> **Status: Proof of concept.** This is a simulated demonstration, not a production banking or telephony system. Do not use it with real customer data or live collections operations.
+> **Project status: Early-stage prototype.** This repository is a development starter, not a production-ready calling platform. It has not been security, privacy, reliability, scale, or compliance certified. Use synthetic data and test environments only.
 
-## What it demonstrates
+## What it provides
 
-- Real-time, browser-based voice interaction.
-- Speech recognition for customer input, including English and Hindi/Hinglish input; the assistant is instructed to respond in English.
-- Policy-guided conversation for common collections scenarios:
-  - Promise to pay (payment date and amount).
-  - Already paid (payment date and mode).
-  - Callback request.
-  - Fee-waiver request.
-  - Payment dispute.
-  - Job loss, medical emergency, or abusive language requiring human follow-up.
-  - Requests for account balance without OTP verification.
-  - Questions about unrelated bank products.
-- A lightweight Python policy layer that classifies selected intents and validates required outcome fields.
-- Local JSONL event logging and email notifications for selected follow-up scenarios.
+- Real-time browser voice interaction.
+- A modular speech-to-text, language-model, and text-to-speech pipeline.
+- A browser client for starting and inspecting voice sessions.
+- A starting point for workflow-specific prompts and deterministic policy checks.
+- Structured event capture and optional follow-up notifications.
+- Pipecat behavioral evaluation scaffolding.
 
-## How it works
+## Architecture
 
 ```text
-Customer speaks in browser
-        |
-        v
-Deepgram speech-to-text
-        |
-        v
-OpenAI GPT-4.1 conversation
-        |
-        v
-Python policy checks
-        |
-        +----> Save selected outcome to local JSONL
-        |      and send internal email notification
-        |
-        v
-Cartesia text-to-speech
-        |
-        v
-Customer hears the response
+Browser / Voice transport
+          |
+          v
+    Pipecat runtime
+          |
+    Speech-to-text
+          |
+ Conversation model
+          |
+  Workflow + policy layer
+          |
+ Structured outcomes / tools
+          |
+ Integrations and event sinks
+          |
+    Text-to-speech
+          |
+    User / caller
 ```
 
-The policy layer provides deterministic checks for selected intents and required fields. The language model handles the conversational response within the bank-policy instructions.
+The language model handles natural conversation. Application code should own policy decisions, permissions, validation, state transitions, and external side effects. A model response alone must never be treated as proof that an action succeeded.
 
-## Technology choices
+## Example workflows
 
-| Component | Technology | Purpose |
-|---|---|---|
-| Voice pipeline | Pipecat | Orchestrates the real-time voice conversation |
-| Browser audio transport | SmallWebRTC | Connects the browser client to the voice pipeline |
-| Speech-to-text | Deepgram Nova-3 | Converts customer speech into text |
-| Conversation model | OpenAI GPT-4.1 | Interprets the conversation and generates responses |
-| Text-to-speech | Cartesia Sonic 3.6 | Converts responses into speech |
-| Policy checks | Python | Classifies selected intents and validates outcome fields |
-| Demo follow-up | Local JSONL + SMTP email | Persists selected events and sends internal notifications |
-| Browser interface | React + Vite | Provides the voice interaction interface |
+Workflow-specific behavior belongs in configuration and dedicated workflow modules, not in the generic runtime.
 
-## Project structure
+- **Collections:** payment intent, promise-to-pay capture, already-paid reports, disputes, hardship handling, and human follow-up.
+- **Customer support:** issue triage, information capture, and escalation.
+- **Personal assistant:** call screening, message capture, and routing.
+- **Appointments:** availability checks and scheduling through an authorised integration.
+- **Lead qualification:** needs discovery and structured lead capture.
+
+The collections scenario is an illustrative workflow, not a statement that the framework is approved for regulated financial services.
+
+## Technology
+
+| Layer | Current implementation |
+|---|---|
+| Voice orchestration | Pipecat |
+| Browser transport | SmallWebRTC |
+| Speech-to-text | Deepgram |
+| Conversation model | OpenAI |
+| Text-to-speech | Cartesia |
+| Browser client | React + Vite |
+| Policy / workflow logic | Python |
+| Demo event persistence | Local JSONL |
+| Optional notifications | SMTP adapter |
+
+Provider integrations are replaceable design choices, not requirements of the product architecture.
+
+## Repository layout
 
 ```text
 .
 ├── pipecat-quickstart/
-│   ├── server/       # Pipecat voice pipeline, policy logic and CRM demo
+│   ├── server/       # Workflow-neutral Pipecat runtime
+│   │   ├── adapters/ # Local event-store and notification examples
+│   │   └── examples/collections/ # Collections-specific policy example
 │   └── client/       # Browser-based React client
-├── src/
-│   └── collections_voicebot/
 └── README.md
 ```
 
-The repository also contains supporting assignment material and evaluation artefacts.
-
-## Running the prototype locally
+## Run locally
 
 ### Prerequisites
 
 - Python 3.11–3.14
 - [uv](https://docs.astral.sh/uv/)
 - Node.js and npm
-- API keys for Deepgram, OpenAI and Cartesia
+- API credentials for the configured speech and model providers
 
-### 1. Configure the server
-
-Open a terminal in `pipecat-quickstart/server`.
-
-Create a local `.env` file using the example file as a reference, then add your own API credentials:
-
-```env
-DEEPGRAM_API_KEY=your_deepgram_api_key
-OPENAI_API_KEY=your_openai_api_key
-CARTESIA_API_KEY=your_cartesia_api_key
-OPENAI_MODEL=gpt-4.1
-CARTESIA_MODEL=sonic-3.6
-```
-
-Do not commit your `.env` file or share API keys.
-
-Install dependencies and start the server:
+### Start the server
 
 ```bash
+cd pipecat-quickstart/server
+cp .env.example .env
+# Add provider credentials to .env
 uv sync
 uv run bot.py
 ```
 
-### 2. Start the browser client
+### Start the browser client
 
-Open a second terminal in `pipecat-quickstart/client`:
+In a second terminal:
 
 ```bash
+cd pipecat-quickstart/client
 npm install
 npm run dev
 ```
 
-Open the local URL printed by Vite in your browser and follow the interface to start a voice session.
+Open the local URL printed by Vite.
 
-## Important limitations
+Never commit API keys, local environment files, recordings, transcripts, or real personal data.
 
-- No live telephony integration or outbound phone calling.
-- No connection to a bank's production CRM, customer database, payment gateway, agent desktop, or callback scheduling system.
-- No OTP verification, account-balance retrieval, payment verification, or payment initiation.
-- Waivers and fee changes cannot be approved by the bot.
-- Local event logging and SMTP notifications are demonstration mechanisms, not a production CRM or confirmed agent handoff.
-- Callback capture has a known transcript-segmentation issue: a spoken date/time may be saved incompletely. Callback capture should therefore be treated as **not production-ready**.
-- Repeated call/session lifecycle reliability has not been fully verified.
-- The prototype has not undergone production security, privacy, load, or reliability testing.
+## Configuration and workflow boundaries
 
-The assignment evaluation is a functional prototype exercise; the scripted scenarios are not evidence of production performance or statistically significant accuracy.
+The current runtime still contains a collections demonstration workflow. It is being separated from the generic runtime. Do not treat the current server as a neutral, plug-and-play agent until a workflow configuration interface is implemented.
 
-## Safety and data handling
+A production deployment should provide, at minimum:
 
-Use fictional test conversations only. The application requires API credentials in a local environment file. Keep credentials, real customer information, call recordings, and local test logs out of the public repository.
+- Explicit workflow configuration and versioning.
+- A deterministic policy and permission boundary around tools and side effects.
+- Call/session-scoped state and durable event persistence.
+- Authenticated integration adapters with retries and idempotency.
+- Human handoff with confirmed delivery semantics.
+- Data minimisation, retention, access controls, and audit trails.
+- Operational observability for latency, failures, interruptions, and policy outcomes.
+- Repeatable functional, safety, regression, load, and security testing.
 
-## Assignment context
+## Known limitations
 
-This prototype was built to demonstrate product thinking across a constrained collections use case: customer intent handling, policy adherence, outcome capture, escalation paths, technology selection, and transparent documentation of limitations.
+- No live telephony provider integration or outbound phone calling is configured.
+- No production CRM, ticketing, calendar, or agent desktop integration is configured.
+- Local JSONL and email are demonstration adapters, not durable workflow infrastructure.
+- Workflow policy is currently embedded in the collections example and must be separated before general-purpose use.
+- Callback date/time extraction and repeat-session lifecycle behavior have known reliability gaps.
+- No production security, privacy, compliance, load, or reliability testing has been completed.
+
+## Evaluation
+
+The repository includes Pipecat's starter text and audio evaluation scenarios. They validate the scaffold's basic interaction path; they are not evidence of workflow correctness or production performance. Add scenario-specific evaluations for every workflow and measure critical policy failures separately from conversational quality.
+
+## Roadmap
+
+1. Extract a workflow-neutral runtime and move collections behavior into a named example.
+2. Introduce versioned workflow configuration, policy interfaces, and outcome schemas.
+3. Add pluggable event stores and integration adapters.
+4. Add call/session lifecycle isolation, idempotency, retries, and verified handoff.
+5. Build an observability and evaluation surface.
+6. Add optional telephony transports and deployment profiles.
+
+## Contributing
+
+Contributions should keep provider-specific code behind adapters, keep workflow policy out of the generic runtime, and include tests for new policy or state behavior.
+
+## License
+
+License terms are not yet defined. Do not assume this repository is licensed for reuse until a LICENSE file is added.
