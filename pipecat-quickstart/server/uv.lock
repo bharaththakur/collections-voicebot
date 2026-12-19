@@ -2352,6 +2352,33 @@ wheels = [
 ]
 
 [[package]]
+name = "open-voice-agent"
+version = "0.1.0"
+source = { virtual = "." }
+dependencies = [
+    { name = "pipecat-ai", extra = ["deepgram", "evals", "openai", "runner", "webrtc"] },
+    { name = "pipecatcloud" },
+]
+
+[package.dev-dependencies]
+dev = [
+    { name = "pyright" },
+    { name = "ruff" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "pipecat-ai", extras = ["cartesia", "deepgram", "evals", "openai", "runner", "silero", "webrtc"], specifier = ">=1.12.0" },
+    { name = "pipecatcloud" },
+]
+
+[package.metadata.requires-dev]
+dev = [
+    { name = "pyright", specifier = ">=1.1.404,<2" },
+    { name = "ruff", specifier = ">=0.12.11,<1" },
+]
+
+[[package]]
 name = "openai"
 version = "3.60.0"
 source = { registry = "https://pypi.org/simple" }
@@ -2769,33 +2796,6 @@ dependencies = [
 sdist = { url = "https://files.pythonhosted.org/packages/87/c6/0e16bc23993a017a31a46c2c06a450c9e2f4d2c72f63e83a7f24672837dd/pipecat_ai_prebuilt-1.5.0.tar.gz", hash = "sha256:848c13dfb3972ccd9c20f6c354ee81fa7b55bf365b28d7868adaa384d22b34bc", size = 998212, upload-time = "2026-11-25T13:22:20.247Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/71/7c/a6bec1101a5e3e271c144cdc8f41fe5829e49868683af4a88d88da53f968/pipecat_ai_prebuilt-1.5.0-py3-none-any.whl", hash = "sha256:83b7c2ba4d93c5ec3b8000439ec41b867d865dbc91d6fb287e5a669716ceac69", size = 1003072, upload-time = "2026-11-25T13:22:18.971Z" },
-]
-
-[[package]]
-name = "pipecat-quickstart"
-version = "0.1.0"
-source = { virtual = "." }
-dependencies = [
-    { name = "pipecat-ai", extra = ["deepgram", "evals", "openai", "runner", "webrtc"] },
-    { name = "pipecatcloud" },
-]
-
-[package.dev-dependencies]
-dev = [
-    { name = "pyright" },
-    { name = "ruff" },
-]
-
-[package.metadata]
-requires-dist = [
-    { name = "pipecat-ai", extras = ["cartesia", "deepgram", "evals", "openai", "runner", "silero", "webrtc"], specifier = ">=1.12.0" },
-    { name = "pipecatcloud" },
-]
-
-[package.metadata.requires-dev]
-dev = [
-    { name = "pyright", specifier = ">=1.1.404,<2" },
-    { name = "ruff", specifier = ">=0.12.11,<1" },
 ]
 
 [[package]]
