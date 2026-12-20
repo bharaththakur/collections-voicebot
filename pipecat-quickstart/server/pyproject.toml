@@ -5,7 +5,7 @@ description = "An extensible, policy-aware AI voice agent starter"
 # onnxruntime, a pipecat-ai dependency, has no Python 3.15 wheels yet.
 requires-python = ">=3.11,<3.15"
 dependencies = [
-    "pipecat-ai[cartesia,deepgram,evals,openai,runner,silero,webrtc]>=1.12.0",
+    "pipecat-ai[cartesia,daily,deepgram,evals,openai,runner,silero,webrtc]>=1.12.0",
     "pipecatcloud",
 ]
 
