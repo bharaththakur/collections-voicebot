@@ -7,10 +7,10 @@ the voice runtime from acquiring a database dependency before it is wired in.
 
 from __future__ import annotations
 
-import json
 from contextlib import AbstractAsyncContextManager
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
+import json
 from typing import Any, Mapping, Protocol, Sequence
 from uuid import UUID
 
@@ -313,6 +313,5 @@ class InteractionLedger:
             and record.actor_ref == event.actor_ref
             and record.outcome == event.outcome
             and dict(record.payload) == dict(event.payload)
-            and record.occurred_at == event.occurred_at
             and record.idempotency_key == event.idempotency_key
         )

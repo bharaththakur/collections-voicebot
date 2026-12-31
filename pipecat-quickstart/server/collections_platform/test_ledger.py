@@ -1,9 +1,9 @@
 """Unit tests for the collections interaction ledger (no database required)."""
 
-import json
-import unittest
 from contextlib import asynccontextmanager
 from datetime import datetime, timedelta, timezone
+import json
+import unittest
 from uuid import UUID, uuid4
 
 from collections_platform.ledger import (
@@ -129,12 +129,13 @@ class InteractionLedgerTests(unittest.IsolatedAsyncioTestCase):
         occurred_at: datetime | None = None,
         idempotency_key: str | None = None,
         payload: dict | None = None,
+        call_id: str = "call-001",
     ) -> InteractionEvent:
         return InteractionEvent(
             tenant_id=self.tenant_id,
             borrower_ref="lender-borrower-1042",
             loan_ref="loan-2048",
-            call_id="call-001",
+            call_id=call_id,
             event_type=event_type,
             channel="voice",
             direction="outbound",
@@ -160,6 +161,7 @@ class InteractionLedgerTests(unittest.IsolatedAsyncioTestCase):
             self.make_event(
                 event_type="call.completed",
                 occurred_at=second_time,
+                call_id="call-002",
                 idempotency_key="event-2",
                 payload={"summary": "Borrower requested a callback"},
             )
@@ -174,13 +176,15 @@ class InteractionLedgerTests(unittest.IsolatedAsyncioTestCase):
             "call.completed",
             "contact.not_answered",
         ])
-        self.assertEqual(timeline[0].call_id, "call-001")
+        self.assertEqual(timeline[0].call_id, "call-002")
+        self.assertEqual(timeline[1].call_id, "call-001")
 
     async def test_retry_with_same_idempotency_key_returns_original_record(self) -> None:
         event = self.make_event(idempotency_key="provider-event-123")
 
         first = await self.ledger.append(event)
-        retry = await self.ledger.append(event)
+        retry_event = self.make_event(idempotency_key="provider-event-123")
+        retry = await self.ledger.append(retry_event)
 
         self.assertEqual(first.id, retry.id)
         self.assertEqual(len(self.pool.connection.rows), 1)
