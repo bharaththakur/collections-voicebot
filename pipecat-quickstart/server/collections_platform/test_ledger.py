@@ -142,12 +142,12 @@ class InteractionLedgerTests(unittest.IsolatedAsyncioTestCase):
             actor_type="ai_agent",
             outcome="not_answered",
             payload=payload if payload is not None else {"attempt": 1},
-            occurred_at=occurred_at or datetime.now(timezone.utc),
+            occurred_at=occurred_at or datetime.now(UTC),
             idempotency_key=idempotency_key,
         )
 
     async def test_events_from_multiple_calls_share_one_borrower_timeline(self) -> None:
-        first_time = datetime.now(timezone.utc) - timedelta(hours=1)
+        first_time = datetime.now(UTC) - timedelta(hours=1)
         second_time = first_time + timedelta(minutes=30)
 
         await self.ledger.append(
