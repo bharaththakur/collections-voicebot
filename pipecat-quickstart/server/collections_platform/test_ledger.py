@@ -1,9 +1,9 @@
 """Unit tests for the collections interaction ledger (no database required)."""
 
-from contextlib import asynccontextmanager
-from datetime import datetime, timedelta, timezone
 import json
 import unittest
+from contextlib import asynccontextmanager
+from datetime import UTC, datetime, timedelta
 from uuid import UUID, uuid4
 
 from collections_platform.ledger import (
@@ -70,7 +70,7 @@ class FakeConnection:
                 "outcome": outcome,
                 "payload": json.loads(payload_json),
                 "occurred_at": occurred_at,
-                "recorded_at": datetime.now(timezone.utc),
+                "recorded_at": datetime.now(UTC),
                 "idempotency_key": idempotency_key,
             }
             self.rows.append(row)
@@ -141,7 +141,7 @@ class InteractionLedgerTests(unittest.IsolatedAsyncioTestCase):
             direction="outbound",
             actor_type="ai_agent",
             outcome="not_answered",
-            payload=payload or {"attempt": 1},
+            payload=payload if payload is not None else {"attempt": 1},
             occurred_at=occurred_at or datetime.now(timezone.utc),
             idempotency_key=idempotency_key,
         )

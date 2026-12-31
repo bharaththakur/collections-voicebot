@@ -7,11 +7,12 @@ the voice runtime from acquiring a database dependency before it is wired in.
 
 from __future__ import annotations
 
+import json
+from collections.abc import Mapping, Sequence
 from contextlib import AbstractAsyncContextManager
 from dataclasses import dataclass, field
-from datetime import datetime, timezone
-import json
-from typing import Any, Mapping, Protocol, Sequence
+from datetime import UTC, datetime
+from typing import Any, Protocol
 from uuid import UUID
 
 
@@ -64,7 +65,7 @@ class InteractionEvent:
     actor_ref: str | None = None
     outcome: str | None = None
     payload: Mapping[str, Any] = field(default_factory=dict)
-    occurred_at: datetime = field(default_factory=lambda: datetime.now(timezone.utc))
+    occurred_at: datetime = field(default_factory=lambda: datetime.now(UTC))
     idempotency_key: str | None = None
 
     def __post_init__(self) -> None:
