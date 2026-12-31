@@ -1,0 +1,39 @@
+name: Collections Platform Tests
+
+on:
+  push:
+    branches:
+      - collections-platform-ledger
+    paths:
+      - "pipecat-quickstart/server/collections_platform/**"
+      - ".github/workflows/collections-platform-tests.yml"
+  pull_request:
+    branches:
+      - collections-workflow
+      - main
+    paths:
+      - "pipecat-quickstart/server/collections_platform/**"
+      - ".github/workflows/collections-platform-tests.yml"
+
+jobs:
+  unit-tests:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ["3.11", "3.14"]
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: \${{ matrix.python-version }}
+
+      - name: Run interaction ledger tests
+        working-directory: pipecat-quickstart/server
+        run: python -m unittest collections_platform.test_ledger -v
+
+      - name: Compile platform package
+        working-directory: pipecat-quickstart/server
+        run: python -m compileall -q collections_platform

@@ -35,6 +35,13 @@ Before using it in a deployment:
 5. Emit events from the call/workflow layer only after the related operation
    has actually occurred.
 
+Tenant identity is an authentication boundary. The tenant_id passed to this
+repository must be resolved from authenticated server-side context; never take
+it from borrower input, an arbitrary request field, or an LLM response. Grant
+the application database role only the SELECT and INSERT privileges it needs
+on this event table. Keep migration/admin credentials separate from runtime
+credentials.
+
 Each repository operation sets app.tenant_id transaction-locally. PostgreSQL
 row-level security then constrains reads and writes to that tenant. Do not
 connect with a superuser or a role that bypasses row-level security.
